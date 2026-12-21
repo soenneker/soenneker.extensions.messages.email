@@ -21,9 +21,9 @@ public static class EmailMessagesExtension
 
         return new Dictionary<string, string>(13, StringComparer.Ordinal)
         {
-            ["to"] = Convert.ToString((object?)message.To)!,
-            ["cc"] = Convert.ToString((object?)message.Cc)!,
-            ["bcc"] = Convert.ToString((object?)message.Bcc)!,
+            ["to"] = CollectionToken(message.To),
+            ["cc"] = CollectionToken(message.Cc),
+            ["bcc"] = CollectionToken(message.Bcc),
             ["replyTo"] = message.ReplyTo ?? string.Empty,
             ["name"] = message.Name ?? string.Empty,
             ["address"] = message.Address ?? string.Empty,
@@ -32,8 +32,16 @@ public static class EmailMessagesExtension
             ["templateFileName"] = message.TemplateFileName ?? string.Empty,
             ["format"] = Convert.ToString((object?)message.Format)!,
             ["priority"] = Convert.ToString((object?)message.Priority)!,
-            ["tokens"] = Convert.ToString((object?)message.Tokens)!,
-            ["partials"] = Convert.ToString((object?)message.Partials)!,
+            ["tokens"] = CollectionToken(message.Tokens),
+            ["partials"] = CollectionToken(message.Partials),
         };
+    }
+
+    private static string CollectionToken<T>(T? value) where T : class
+    {
+        if (value is null)
+            return string.Empty;
+
+        return value.GetType() == typeof(T) ? value.ToString()! : Convert.ToString(value)!;
     }
 }
